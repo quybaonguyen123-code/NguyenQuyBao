@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALOE-SHIELD KHÁNH HÒA | Hệ Chế Phẩm Sinh Học Tuần Hoàn</title>
+  <meta name="description" content="Ứng dụng tính tỷ lệ pha chế phẩm sinh học Nha đam - Thảo mộc, tính màng bảo quản quả Chitosan - Gelatin và tạo tem QR minh bạch OCOP Khánh Hòa." />
+
+  <!-- Google Font: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            },
+            amberwarm: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- QRCodeJS (Tạo mã QR) & html5-qrcode (Quét mã QR bằng camera/ảnh) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Ẩn thanh cuộn phụ nhưng vẫn cuộn mượt */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Hiệu ứng chuyển tab nhẹ nhàng */
+    .tab-panel { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tùy chỉnh vùng hiển thị QRCodeJS */
+    #qrPreviewBox img, #qrPreviewBox canvas {
+      margin: 0 auto;
+      border-radius: 8px;
+      display: block;
+    }
+
+    /* Tùy chỉnh khung camera html5-qrcode */
+    #qrReader video {
+      border-radius: 12px !important;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50">
+
+  <!-- ==================== TOAST THÔNG BÁO (THAY THẾ ALERT) ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== MÀN HÌNH ỨNG DỤNG CHÍNH ==================== -->
+  <div id="mainAppShell" class="flex-1 flex flex-col pb-24 md:pb-12">
+
+    <!-- HEADER + DESKTOP TOP-TABS -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-brand-900 via-brand-800 to-brand-700 text-white shadow-md">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shrink-0">
+            <svg class="w-6 h-6 text-brand-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M12 8v8"/>
+              <path d="M8.5 11.5C10 11.5 12 13 12 15c0-2 2-3.5 3.5-3.5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="font-extrabold text-base sm:text-lg tracking-tight leading-tight">ALOE-SHIELD KHÁNH HÒA</h1>
+              <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider bg-amberwarm-500/25 text-amberwarm-100 border border-amberwarm-500/40 px-2 py-0.5 rounded-full">OCOP Xanh</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-brand-100/90 leading-tight">Hệ chế phẩm sinh học tuần hoàn Nha đam &amp; Chitosan</p>
+          </div>
+        </div>
+
+        <!-- Desktop Top Tabs -->
+        <nav class="hidden md:flex items-center bg-brand-900/50 p-1 rounded-xl border border-white/15">
+          <button onclick="switchTab('tab1')" data-tab="tab1" class="nav-btn-desktop px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <span>🌿</span> Tính pha &amp; Lịch phun
+          </button>
+          <button onclick="switchTab('tab2')" data-tab="tab2" class="nav-btn-desktop px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <span>🍇</span> Màng quả &amp; Tạo QR
+          </button>
+          <button onclick="switchTab('tab3')" data-tab="tab3" class="nav-btn-desktop px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+            <span>📷</span> Quét QR &amp; Tra cứu
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-5xl w-full mx-auto px-3 sm:px-4 pt-4 sm:pt-6 flex-1">
+
+      <!-- ===================================================================== -->
+      <!-- TAB 1: TÍNH TỶ LỆ PHA & LỊCH PHUN (DÒNG 1 - CHĂM SÓC THÂN & LÁ)       -->
+      <!-- ===================================================================== -->
+      <section id="tab1" class="tab-panel space-y-4">
+        <!-- Intro Banner -->
+        <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          </div>
+          <div>
+            <h2 class="font-bold text-brand-900 text-sm sm:text-base">Dòng 1: Chế phẩm sinh học chăm sóc Thân &amp; Lá</h2>
+            <p class="text-xs text-brand-800/80 mt-0.5 leading-relaxed">
+              Nhũ tương Gel Nha đam thanh trùng (bám dính tự nhiên) + Dầu Neem ép lạnh + Tinh dầu sả chanh + Xà phòng Kali. Tự động khóa ngưỡng an toàn chống cháy lá.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Cột trái: Form cấu hình -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-5">
+
+            <!-- 1. Loại cây trồng -->
+            <div>
+              <label for="t1Crop" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">1. Chọn loại cây trồng</label>
+              <select id="t1Crop" onchange="calculateLine1()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition">
+                <optgroup label="Đặc sản Khánh Hòa">
+                  <option value="nho">Nho (Đỏ / Xanh / Ngón tay)</option>
+                  <option value="tao">Táo xanh (Táo gió / Táo bom)</option>
+                  <option value="mang_tay">Măng tây xanh</option>
+                  <option value="xoai">Xoài (Xoài Úc Cam Lâm / Xoài cát)</option>
+                  <option value="buoi_saurieng">Bưởi da xanh / Sầu riêng (Khánh Vĩnh, Khánh Sơn)</option>
+                </optgroup>
+                <optgroup label="Rau sạch &amp; Hoa kiểng tại nhà">
+                  <option value="rau_an_la">Rau ăn lá tại nhà (Cải, xà lách, rau muống, mồng tơi)</option>
+                  <option value="rau_an_qua">Rau ăn quả sân thượng (Cà chua, ớt, dưa leo, đậu bắp)</option>
+                  <option value="hoa_kieng">Hoa hồng, Hoa lan &amp; Cây cảnh</option>
+                </optgroup>
+              </select>
+              <p id="t1Pests" class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5"></p>
+            </div>
+
+            <!-- 2. Tình trạng cây (4 thẻ trực quan) -->
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">2. Tình trạng cây trồng hiện tại</label>
+              <div id="t1ConditionGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Render bằng JS -->
+              </div>
+            </div>
+
+            <!-- 3. Dung tích bình phun & Quy cách -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">3. Dung tích bình phun (Lít)</label>
+                <div class="grid grid-cols-4 gap-1.5 mb-2">
+                  <button type="button" onclick="setTankVol(0.5)" data-vol="0.5" class="vol-btn py-2 rounded-lg text-xs font-bold border transition">0.5 L</button>
+                  <button type="button" onclick="setTankVol(2)" data-vol="2" class="vol-btn py-2 rounded-lg text-xs font-bold border transition">2 L</button>
+                  <button type="button" onclick="setTankVol(16)" data-vol="16" class="vol-btn py-2 rounded-lg text-xs font-bold border transition">16 L</button>
+                  <button type="button" onclick="setTankVol(200)" data-vol="200" class="vol-btn py-2 rounded-lg text-xs font-bold border transition">200 L</button>
+                </div>
+                <div class="relative">
+                  <input id="t1VolInput" type="number" min="0.1" step="0.5" value="16" oninput="onCustomVolInput()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-slate-800 pr-12 focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="Nhập số lít..." />
+                  <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Lít</span>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div>
+                  <label for="t1Package" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Quy cách chai đang dùng</label>
+                  <select id="t1Package" onchange="calculateLine1()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <option value="130">Chai 1 Lít B2C (130.000đ • 130đ/ml)</option>
+                    <option value="110" selected>Can 5 Lít B2B (550.000đ • 110đ/ml)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="t1SprayDate" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Ngày phun dự kiến</label>
+                  <input id="t1SprayDate" type="date" onchange="calculateLine1()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột phải: Bảng kết quả Real-time -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-gradient-to-br from-brand-900 to-brand-700 text-white rounded-2xl p-5 shadow-md space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-200">Công thức pha chuẩn</span>
+                <span id="t1CapBadge" class="hidden text-[11px] font-bold bg-amberwarm-500 text-white px-2.5 py-0.5 rounded-full shadow-sm">
+                  🛡️ Đã khóa ngưỡng chống cháy lá
+                </span>
+              </div>
+
+              <!-- 2 Chỉ số lớn: Chế phẩm & Nước sạch -->
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15">
+                  <div class="text-[11px] text-brand-100 font-medium">Đong chế phẩm</div>
+                  <div id="resVcp" class="text-2xl sm:text-3xl font-extrabold mt-0.5 tracking-tight">160 ml</div>
+                  <div id="resRate" class="text-[11px] text-brand-200 mt-1">Tỷ lệ: 10 ml/lít</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur rounded-xl p-3.5 border border-white/15">
+                  <div class="text-[11px] text-brand-100 font-medium">Nước sạch pha cùng</div>
+                  <div id="resVnuoc" class="text-2xl sm:text-3xl font-extrabold mt-0.5 tracking-tight">15.84 L</div>
+                  <div id="resSpoon" class="text-[11px] text-amberwarm-100 mt-1 font-medium"></div>
+                </div>
+              </div>
+
+              <!-- Chi phí -->
+              <div class="bg-white/10 rounded-xl p-3.5 border border-white/10 space-y-2">
+                <div class="flex items-center justify-between text-sm">
+                  <span class="text-brand-100">Chi phí mỗi bình phun:</span>
+                  <span id="resCostTank" class="font-extrabold text-amberwarm-100 text-base">17.600 đ</span>
+                </div>
+                <div id="resCostSaoRow" class="flex items-center justify-between text-xs pt-2 border-t border-white/10">
+                  <span class="text-brand-200">Ước tính cho 1 sào (1.000 m² ≈ 48 L):</span>
+                  <span id="resCostSao" class="font-bold text-white">52.800 đ/sào</span>
+                </div>
+              </div>
+
+              <!-- Lịch phun & Cách ly -->
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-brand-950/40 rounded-xl p-3 border border-white/10">
+                  <div class="text-brand-200 text-[11px]">Lịch phun tiếp theo</div>
+                  <div id="resNextDate" class="font-bold text-sm mt-0.5">--/--/----</div>
+                  <div id="resNextDays" class="text-[11px] text-brand-200 mt-0.5">Sau 7 ngày</div>
+                </div>
+                <div class="bg-brand-950/40 rounded-xl p-3 border border-white/10">
+                  <div class="text-brand-200 text-[11px]">Thu hoạch an toàn từ</div>
+                  <div id="resSafeHarvest" class="font-bold text-sm mt-0.5 text-emerald-300">--/--/----</div>
+                  <div id="resPhiText" class="text-[11px] text-brand-200 mt-0.5">Cách ly: 2 ngày</div>
+                </div>
+              </div>
+
+              <!-- Nút chuyển sang Nhật ký OCOP -->
+              <button type="button" onclick="transferToOcop()" class="w-full py-3 px-4 rounded-xl bg-amberwarm-500 hover:bg-amberwarm-600 active:scale-[0.99] text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                <span>📋</span> Chuyển thông tin sang Nhật ký OCOP
+              </button>
+            </div>
+
+            <!-- Lưu ý kỹ thuật nông học -->
+            <div class="bg-amberwarm-50 border border-amberwarm-200 rounded-2xl p-4 space-y-2">
+              <div class="flex items-center gap-2 text-amberwarm-700 font-bold text-xs uppercase tracking-wider">
+                <span>⚠️</span> Khuyến nghị kỹ thuật
+              </div>
+              <p id="resCondTip" class="text-xs text-slate-700 leading-relaxed font-medium"></p>
+              <p id="resCropNote" class="text-xs text-slate-600 leading-relaxed pt-1.5 border-t border-amberwarm-200/70"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 2: MÀNG BẢO QUẢN QUẢ & TẠO TEM QR OCOP (DÒNG 2)                   -->
+      <!-- ===================================================================== -->
+      <section id="tab2" class="tab-panel hidden space-y-5">
+
+        <!-- PHẦN 1: TÍNH MÀNG SINH HỌC ĂN ĐƯỢC -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-brand-600">Dòng 2 • Edible Bio-coating</span>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">Bộ tính toán Màng bảo quản quả Chitosan – Gelatin – Nha đam</h2>
+            </div>
+            <span class="inline-flex items-center gap-1 text-xs font-semibold bg-brand-50 text-brand-800 px-3 py-1 rounded-full border border-brand-200 self-start">
+              Đơn giá: 60.000 đ/lít
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <!-- Input -->
+            <div class="md:col-span-5 space-y-4">
+              <div>
+                <label for="t2Fruit" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Loại nông sản cần bảo quản</label>
+                <select id="t2Fruit" onchange="calculateLine2()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                  <option value="nho">Nho tươi (nguyên chùm)</option>
+                  <option value="tao">Táo xanh</option>
+                  <option value="xoai">Xoài tươi</option>
+                  <option value="buoi">Bưởi da xanh</option>
+                  <option value="cachua">Cà chua / Ớt sạch</option>
+                </select>
+                <p id="t2Formula" class="text-xs text-brand-700 font-medium mt-1.5 bg-brand-50 px-3 py-1.5 rounded-lg border border-brand-100"></p>
+              </div>
+
+              <div>
+                <label for="t2Weight" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Khối lượng lô hàng (kg)</label>
+                <div class="relative">
+                  <input id="t2Weight" type="number" min="1" step="1" value="50" oninput="calculateLine2()" class="w-full rounded-xl border border-slate-300 px-3.5 py-3 text-base font-bold text-slate-800 pr-12 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">kg</span>
+                </div>
+                <div class="flex gap-1.5 mt-2">
+                  <button type="button" onclick="setLotWeight(20)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-100 text-xs font-semibold text-slate-700">20 kg</button>
+                  <button type="button" onclick="setLotWeight(50)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-100 text-xs font-semibold text-slate-700">50 kg</button>
+                  <button type="button" onclick="setLotWeight(100)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-100 text-xs font-semibold text-slate-700">100 kg</button>
+                  <button type="button" onclick="setLotWeight(500)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-100 text-xs font-semibold text-slate-700">500 kg</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Output -->
+            <div class="md:col-span-7 space-y-3">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="bg-brand-50 border border-brand-200 rounded-xl p-3 text-center">
+                  <div class="text-[11px] text-brand-800 font-medium">Dung dịch màng</div>
+                  <div id="resVmang" class="text-xl sm:text-2xl font-extrabold text-brand-900 mt-0.5">3.5 L</div>
+                  <div class="text-[10px] text-brand-600 mt-0.5">Đã gồm hệ số 1.15</div>
+                </div>
+                <div class="bg-amberwarm-50 border border-amberwarm-200 rounded-xl p-3 text-center">
+                  <div class="text-[11px] text-amberwarm-700 font-medium">Chi phí cả lô</div>
+                  <div id="resClo" class="text-lg sm:text-2xl font-extrabold text-amberwarm-700 mt-0.5">210.000đ</div>
+                  <div class="text-[10px] text-amberwarm-600 mt-0.5">60.000đ / lít</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+                  <div class="text-[11px] text-slate-600 font-medium">Chi phí / 1 kg</div>
+                  <div id="resCkg" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-0.5">4.200đ</div>
+                  <div class="text-[10px] text-slate-500 mt-0.5">Rất tối ưu</div>
+                </div>
+              </div>
+
+              <!-- Quy trình nhúng & hong khô -->
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center gap-2.5">
+                  <span class="text-lg">💧</span>
+                  <div>
+                    <div class="text-slate-500 text-[11px]">Thời gian nhúng / phun</div>
+                    <div id="resDipSec" class="font-bold text-slate-800">Nhúng 60 giây</div>
+                  </div>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center gap-2.5">
+                  <span class="text-lg">💨</span>
+                  <div>
+                    <div class="text-slate-500 text-[11px]">Hong khô quạt mát (25–30°C)</div>
+                    <div id="resDryMin" class="font-bold text-slate-800">25 phút</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Thanh so sánh thời gian tươi -->
+              <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span>So sánh độ tươi ở nhiệt độ thường</span>
+                  <span id="resShelfGain" class="text-brand-600">+4 ngày tươi</span>
+                </div>
+                <div class="space-y-1.5">
+                  <div>
+                    <div class="flex justify-between text-[11px] text-slate-500 mb-0.5">
+                      <span>Đối chứng (không phủ màng)</span>
+                      <span id="resShelfControlText" class="font-semibold">3 ngày</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                      <div id="barControl" class="bg-slate-400 h-2.5 rounded-full transition-all duration-300" style="width: 40%"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] text-brand-800 mb-0.5">
+                      <span class="font-semibold">Phủ màng ALOE-SHIELD</span>
+                      <span id="resShelfCoatedText" class="font-bold text-brand-700">7 ngày</span>
+                    </div>
+                    <div class="w-full bg-brand-100 rounded-full h-2.5 overflow-hidden">
+                      <div id="barCoated" class="bg-gradient-to-r from-brand-500 to-brand-600 h-2.5 rounded-full transition-all duration-300" style="width: 100%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHẦN 2: TẠO TEM QR NHẬT KÝ XANH & MINH BẠCH OCOP -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <!-- Form nhập thông tin lô -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base">Tạo Tem QR Nhật ký Xanh &amp; Minh bạch OCOP</h3>
+                <p class="text-xs text-slate-500">Dữ liệu mã hóa trực tiếp trong mã QR – không cần máy chủ</p>
+              </div>
+              <button type="button" onclick="generateRandomLotId()" class="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-lg border border-brand-200">
+                🔄 Đổi mã lô
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Mã lô hàng</label>
+                <input id="qrLotId" type="text" value="KH-NHO-261201" oninput="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-brand-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Quy cách đóng thùng</label>
+                <input id="qrWeightLabel" type="text" value="Thùng 5 kg (Nho xanh NH01-48)" oninput="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tên nhà vườn / Cơ sở OCOP</label>
+                <input id="qrFarm" type="text" value="Vườn Nho Xanh Thái An – Cơ sở OCOP Khánh Hòa" oninput="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Địa chỉ vùng trồng</label>
+                <input id="qrAddr" type="text" value="Thôn Thái An, Ninh Hải, Khánh Hòa" oninput="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày phun Dòng 1 gần nhất</label>
+                <input id="qrSprayDate" type="date" onchange="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày thu hoạch tại vườn</label>
+                <input id="qrHarvestDate" type="date" onchange="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Ngày nhúng màng sinh học Dòng 2</label>
+                <input id="qrCoatDate" type="date" onchange="updateQRPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <button type="button" onclick="saveCurrentLotToHistory()" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition">
+              💾 Lưu lô hàng này vào Nhật ký nhà vườn
+            </button>
+          </div>
+
+          <!-- Khung xem trước Tem QR OCOP & 3 nút hành động -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-white rounded-2xl shadow-md border-2 border-brand-600 overflow-hidden">
+              <!-- Đầu tem -->
+              <div class="bg-gradient-to-r from-brand-800 to-brand-600 text-white px-4 py-3 text-center">
+                <div class="text-[10px] font-bold uppercase tracking-widest text-brand-100">TEM TRUY XUẤT MINH BẠCH OCOP</div>
+                <div class="font-extrabold text-base tracking-tight mt-0.5">ALOE-SHIELD KHÁNH HÒA</div>
+              </div>
+              <!-- Thân tem -->
+              <div class="p-4 text-center space-y-2.5">
+                <div id="lblProductName" class="font-extrabold text-brand-900 text-base leading-tight">Nho tươi (nguyên chùm)</div>
+                <div id="lblFarmName" class="text-xs text-slate-600 font-medium">Vườn Nho Xanh Thái An – Cơ sở OCOP Khánh Hòa</div>
+
+                <!-- QR Box -->
+                <div class="py-2 flex justify-center">
+                  <div id="qrPreviewBox" class="p-2.5 bg-white rounded-xl border border-slate-200 shadow-inner inline-block"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 text-left bg-brand-50 rounded-xl p-2.5 border border-brand-100 text-[11px]">
+                  <div>
+                    <span class="text-slate-500 block">Mã lô:</span>
+                    <span id="lblLotId" class="font-bold text-brand-900">KH-NHO-261201</span>
+                  </div>
+                  <div>
+                    <span class="text-slate-500 block">Tươi tối ưu đến:</span>
+                    <span id="lblFreshUntil" class="font-bold text-amberwarm-700">--/--/----</span>
+                  </div>
+                </div>
+
+                <p class="text-[11px] font-semibold text-brand-700 pt-1">
+                  Quét để xem Nhật ký Canh tác &amp; Màng sinh học ăn được
+                </p>
+              </div>
+            </div>
+
+            <!-- 3 Nút hành động -->
+            <div class="grid grid-cols-1 gap-2">
+              <button type="button" onclick="previewCertificateFromForm()" class="w-full py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2">
+                <span>👁️</span> Xem trước Thẻ Khách hàng
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="downloadQRLabelPNG()" class="py-2.5 px-3 rounded-xl bg-amberwarm-500 hover:bg-amberwarm-600 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                  <span>⬇️</span> Tải ảnh Tem (.PNG)
+                </button>
+                <button type="button" onclick="copyCurrentQRLink()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                  <span>🔗</span> Sao chép link QR
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LỊCH SỬ LÔ HÀNG ĐÃ TẠO (LOCALSTORAGE) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-900 text-sm sm:text-base">🗂️ Nhật ký các lô hàng đã tạo trên thiết bị</h3>
+            <span id="historyCount" class="text-xs font-semibold text-slate-500">0 lô</span>
+          </div>
+          <div id="lotHistoryList" class="space-y-2 text-xs text-slate-500">
+            Chưa có lô hàng nào được lưu.
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- TAB 3: QUÉT MÃ QR & TRA CỨU MINH BẠCH                                 -->
+      <!-- ===================================================================== -->
+      <section id="tab3" class="tab-panel hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+          <!-- Trình quét Camera & Ảnh -->
+          <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base sm:text-lg">Quét Tem QR Minh bạch Nông sản</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Dùng camera điện thoại quét trực tiếp tem ALOE-SHIELD dán trên thùng nho, táo, xoài...</p>
+            </div>
+
+            <!-- Vùng camera -->
+            <div id="qrReaderWrapper" class="bg-slate-900 rounded-2xl overflow-hidden min-h-[240px] flex flex-col items-center justify-center relative p-3 text-center">
+              <div id="qrReader" class="w-full max-w-sm mx-auto"></div>
+              <div id="qrCameraPlaceholder" class="text-slate-300 space-y-2 py-8">
+                <div class="text-4xl">📷</div>
+                <p class="text-xs max-w-xs mx-auto">Nhấn nút bên dưới để mở camera quét mã QR trực tiếp</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button id="btnStartCam" type="button" onclick="startCameraScan()" class="flex-1 py-3 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow transition">
+                📷 Mở Camera quét tem QR
+              </button>
+              <button id="btnStopCam" type="button" onclick="stopCameraScan()" class="hidden flex-1 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow transition">
+                ⏹️ Dừng Camera
+              </button>
+            </div>
+
+            <div id="camErrorBox" class="hidden text-xs bg-amberwarm-50 border border-amberwarm-200 text-amberwarm-800 rounded-xl p-3 leading-relaxed"></div>
+
+            <!-- Quét từ ảnh tải lên hoặc dán link -->
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Hoặc chọn ảnh chứa mã QR từ thư viện:</label>
+                <input id="qrFileInput" type="file" accept="image/*" onchange="scanQRFromFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100 cursor-pointer" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1.5">Hoặc dán đường dẫn QR (?lot=...):</label>
+                <div class="flex gap-2">
+                  <input id="qrManualUrl" type="text" placeholder="Dán link tem QR vào đây..." class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                  <button type="button" onclick="parseManualQRUrl()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                    Tra cứu
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khu vực Demo 1 chạm cho Ban Giám khảo -->
+          <div class="lg:col-span-5 bg-gradient-to-br from-brand-50 to-white rounded-2xl shadow-sm border border-brand-200 p-4 sm:p-5 space-y-4">
+            <div>
+              <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-amberwarm-500 text-white px-2.5 py-0.5 rounded-full">Dành cho Ban Giám khảo</span>
+              <h3 class="font-bold text-brand-900 text-base mt-1.5">Trải nghiệm Demo 1 chạm</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                Nhấn trực tiếp vào 2 lô hàng mẫu dưới đây để kiểm chứng giao diện Hộ chiếu Nông sản Xanh mà khách du lịch sẽ thấy khi quét mã QR trên thùng trái cây Khánh Hòa.
+              </p>
+            </div>
+
+            <div class="space-y-3">
+              <button type="button" onclick="openDemoLot(1)" class="w-full text-left p-4 rounded-xl bg-white hover:bg-brand-50 border border-brand-200 shadow-sm transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-brand-700">🍇 DEMO 1 • ĐẠT CHUẨN OCOP</span>
+                  <span class="text-brand-600 group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm mt-1">Thùng Nho Xanh Thái An (5 kg)</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Cách ly 5 ngày (≥ 2 ngày) • Phủ màng Chitosan – Gelatin – Nha đam</div>
+              </button>
+
+              <button type="button" onclick="openDemoLot(2)" class="w-full text-left p-4 rounded-xl bg-white hover:bg-brand-50 border border-brand-200 shadow-sm transition group">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-amberwarm-700">🍏 DEMO 2 • MÀNG SINH HỌC</span>
+                  <span class="text-brand-600 group-hover:translate-x-0.5 transition">→</span>
+                </div>
+                <div class="font-bold text-slate-900 text-sm mt-1">Thùng Táo Xanh Ninh Chử (10 kg)</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Giữ giòn 11 ngày nhiệt độ thường • Không tồn dư hóa chất</div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MOBILE BOTTOM NAVIGATION -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+      <div class="grid grid-cols-3 h-16">
+        <button onclick="switchTab('tab1')" data-tab="tab1" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <span class="text-lg leading-none">🌿</span>
+          <span>Tính pha Dòng 1</span>
+        </button>
+        <button onclick="switchTab('tab2')" data-tab="tab2" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <span class="text-lg leading-none">🍇</span>
+          <span>Màng &amp; Tạo QR</span>
+        </button>
+        <button onclick="switchTab('tab3')" data-tab="tab3" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+          <span class="text-lg leading-none">📷</span>
+          <span>Quét QR OCOP</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MÀN HÌNH THẺ CHỨNG NHẬN MINH BẠCH (FULL-SCREEN) ==================== -->
+  <div id="certificateView" class="hidden fixed inset-0 z-40 bg-slate-100 overflow-y-auto">
+    <div class="min-h-screen flex flex-col items-center py-6 px-3 sm:px-4">
+      <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+
+        <!-- Header Hộ chiếu -->
+        <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-brand-600 text-white p-6 text-center relative">
+          <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border border-white/20">
+            <span>🛡️</span> Hộ chiếu Nông sản Xanh • ALOE-SHIELD
+          </div>
+          <h2 id="certProduct" class="text-2xl font-extrabold mt-3 tracking-tight">Nho tươi (nguyên chùm)</h2>
+          <p id="certWeight" class="text-xs text-brand-100 mt-1 font-medium">Thùng 5 kg (Nho xanh NH01-48)</p>
+
+          <!-- Huy hiệu PHI tự động -->
+          <div id="certPhiBadge" class="mt-4 inline-flex flex-col items-center px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+
+        <!-- Nội dung chi tiết -->
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Thông tin nhà vườn -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-2 text-xs">
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500">Mã lô truy xuất:</span>
+              <span id="certLotId" class="font-extrabold text-brand-800">KH-NHO-261201</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500 shrink-0">Nhà vườn / OCOP:</span>
+              <span id="certFarm" class="font-bold text-slate-900 text-right">--</span>
+            </div>
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-500 shrink-0">Vùng trồng:</span>
+              <span id="certAddr" class="font-medium text-slate-700 text-right">--</span>
+            </div>
+          </div>
+
+          <!-- Dòng thời gian minh bạch 3 mốc -->
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">Nhật ký Canh tác &amp; Bảo quản sinh học</h3>
+            <div class="relative pl-6 space-y-4 before:content-[''] before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-0.5 before:bg-brand-200">
+              <!-- Mốc 1 -->
+              <div class="relative">
+                <span class="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center shadow">1</span>
+                <div class="text-xs font-bold text-slate-900">Chăm sóc thân lá bằng Chế phẩm sinh học</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Gel Nha đam thanh trùng + Dầu Neem + Tinh dầu sả chanh</div>
+                <div id="certSprayDate" class="text-xs font-bold text-brand-700 mt-1">Ngày --/--/----</div>
+              </div>
+              <!-- Mốc 2 -->
+              <div class="relative">
+                <span class="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center shadow">2</span>
+                <div class="text-xs font-bold text-slate-900">Thu hoạch trực tiếp tại vườn</div>
+                <div id="certPhiDetail" class="text-[11px] text-slate-500 mt-0.5">Đảm bảo đủ thời gian cách ly tự nhiên</div>
+                <div id="certHarvestDate" class="text-xs font-bold text-brand-700 mt-1">Ngày --/--/----</div>
+              </div>
+              <!-- Mốc 3 -->
+              <div class="relative">
+                <span class="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-amberwarm-500 text-white text-[10px] font-bold flex items-center justify-center shadow">3</span>
+                <div class="text-xs font-bold text-slate-900">Phủ màng sinh học ăn được (Edible Bio-coating)</div>
+                <div id="certFormula" class="text-[11px] text-slate-500 mt-0.5">Chitosan (vỏ thủy sản) – Gelatin – Nha đam</div>
+                <div class="flex flex-wrap items-center gap-2 mt-1">
+                  <span id="certCoatDate" class="text-xs font-bold text-amberwarm-700">Ngày --/--/----</span>
+                  <span id="certFreshUntil" class="text-[11px] font-extrabold bg-brand-100 text-brand-900 px-2.5 py-0.5 rounded-full">
+                    ✨ Giữ tươi tối ưu đến --/--/----
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Khung hướng dẫn tiêu dùng an toàn -->
+          <div class="bg-brand-50 border border-brand-200 rounded-2xl p-4 flex items-start gap-3">
+            <span class="text-xl shrink-0">💧</span>
+            <div class="text-xs text-brand-900 leading-relaxed">
+              <strong class="block mb-0.5">Hướng dẫn tiêu dùng an toàn:</strong>
+              Màng bảo quản có nguồn gốc hoàn toàn tự nhiên, an toàn thực phẩm (<em>Edible Bio-coating</em>). Quý khách chỉ cần <strong>rửa nhẹ dưới vòi nước sạch 15 giây</strong> trước khi thưởng thức.
+            </div>
+          </div>
+
+          <!-- Nút quay lại -->
+          <button type="button" onclick="closeCertificateView()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow transition">
+            ← Quay lại Ứng dụng ALOE-SHIELD
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. CẤU HÌNH DỮ LIỆU NÔNG HỌC & ĐƠN GIÁ
+    // =========================================================================
+    const CROPS_LINE1 = {
+      nho: {
+        name: "Nho (Đỏ / Xanh / Ngón tay)",
+        baseRate: 10, maxRate: 16, intervalDays: 7, phiDays: 2,
+        pests: "Bọ trĩ, nhện đỏ, rệp sáp, phấn trắng",
+        note: "Không phun khi chùm đang nở hoa rộ; chỉ phun chiều mát (< 32°C) tránh sém vỏ quả non."
+      },
+      tao: {
+        name: "Táo xanh (Táo gió / Táo bom)",
+        baseRate: 10, maxRate: 16, intervalDays: 7, phiDays: 2,
+        pests: "Ruồi vàng, nhện đỏ, rệp sáp, sâu ăn lá",
+        note: "Phun kỹ mặt dưới lá và quanh tán quả; kết hợp bẫy dính vàng tăng hiệu quả đuổi ruồi vàng."
+      },
+      mang_tay: {
+        name: "Măng tây xanh",
+        baseRate: 8, maxRate: 12, intervalDays: 7, phiDays: 1,
+        pests: "Bọ trĩ, sâu xanh da láng, rệp mềm",
+        note: "Măng thu hoạch liên tục mỗi ngày: phun ngay sau đợt cắt sáng hoặc chiều mát, rửa sạch trước khi dùng."
+      },
+      xoai: {
+        name: "Xoài (Xoài Úc Cam Lâm / Xoài cát)",
+        baseRate: 12, maxRate: 16, intervalDays: 10, phiDays: 2,
+        pests: "Rầy bông xoài, bọ trĩ, rệp sáp, ruồi đục quả",
+        note: "Tập trung phun giai đoạn lộc non và sau đậu quả non; giảm 30% liều nếu đang bung hoa."
+      },
+      buoi_saurieng: {
+        name: "Bưởi da xanh / Sầu riêng (Khánh Vĩnh, Khánh Sơn)",
+        baseRate: 12, maxRate: 16, intervalDays: 10, phiDays: 2,
+        pests: "Rệp sáp, nhện đỏ, sâu vẽ bùa, rầy nhảy",
+        note: "Lá dày, tán rộng: ưu tiên phun ướt đẫm mặt dưới lá và các kẽ cành nơi rệp sáp trú ẩn."
+      },
+      rau_an_la: {
+        name: "Rau ăn lá tại nhà (Cải, xà lách, rau muống, mồng tơi)",
+        baseRate: 6, maxRate: 10, intervalDays: 6, phiDays: 1,
+        pests: "Bọ nhảy, rầy mềm, sâu tơ, sâu xanh",
+        note: "Lá non nhạy cảm: không vượt quá 10 ml/lít để tránh cháy mép lá; phun sương mịn sau 16h30."
+      },
+      rau_an_qua: {
+        name: "Rau ăn quả sân thượng (Cà chua, ớt, dưa leo, đậu bắp)",
+        baseRate: 8, maxRate: 12, intervalDays: 7, phiDays: 1,
+        pests: "Bọ phấn trắng, nhện đỏ, bọ trĩ, rệp",
+        note: "Bọ phấn và nhện đỏ nằm mặt dưới lá: xoay vòi xịt phun hất từ dưới lên."
+      },
+      hoa_kieng: {
+        name: "Hoa hồng, Hoa lan & Cây cảnh",
+        baseRate: 8, maxRate: 12, intervalDays: 6, phiDays: 0,
+        pests: "Bọ trĩ xoăn đọt, nhện đỏ, rệp vảy",
+        note: "An toàn cho không gian sống có trẻ nhỏ/thú cưng; tránh xịt trực tiếp vào cánh hoa đang nở."
+      }
+    };
+
+    const CONDITIONS = {
+      sensitive: {
+        label: "Cây con / Đang ra hoa",
+        sub: "Nhạy cảm (×0.7 liều)",
+        doseMult: 0.7, dayMult: 1.0, cap: 8,
+        tip: "Dùng liều dịu nhẹ, phun sương mịn để bảo vệ đọt non và hạt phấn."
+      },
+      prevent: {
+        label: "Khỏe mạnh – Phun phòng",
+        sub: "Định kỳ chuẩn (×1.0)",
+        doseMult: 1.0, dayMult: 1.0, cap: 12,
+        tip: "Duy trì màng bám sinh học từ nha đam xua đuổi côn trùng trước khi thành dịch."
+      },
+      mild: {
+        label: "Chớm có sâu hại (nhẹ)",
+        sub: "Tăng cường (×1.3)",
+        doseMult: 1.3, dayMult: 0.7, cap: 15,
+        tip: "Phun lặp lại 2 lần liên tiếp theo chu kỳ rút ngắn để cắt vòng đời trứng – ấu trùng."
+      },
+      severe: {
+        label: "Sâu hại nhiều / Mùa mưa",
+        sub: "Xử lý mạnh (×1.5)",
+        doseMult: 1.5, dayMult: 0.5, cap: 16,
+        tip: "Cắt tỉa lá già bệnh nặng trước khi phun; lớp gel nha đam giúp giảm rửa trôi dưới mưa."
+      }
+    };
+
+    const FRUITS_LINE2 = {
+      nho:    { name: "Nho tươi (nguyên chùm)", formula: "0,5% Chitosan – 0,5% Gelatin – 25% Nha đam", kgPerL: 18, dipSec: 60, dryMin: 25, shelfControl: 3,  shelfCoated: 7,  phiRef: 2 },
+      tao:    { name: "Táo xanh",               formula: "0,8% Chitosan – 0,5% Gelatin – 25% Nha đam", kgPerL: 24, dipSec: 90, dryMin: 20, shelfControl: 5,  shelfCoated: 11, phiRef: 2 },
+      xoai:   { name: "Xoài tươi",              formula: "1,0% Chitosan – 0,5% Gelatin – 25% Nha đam", kgPerL: 30, dipSec: 90, dryMin: 20, shelfControl: 5,  shelfCoated: 12, phiRef: 2 },
+      buoi:   { name: "Bưởi da xanh",           formula: "1,0% Chitosan – 0,8% Gelatin – 20% Nha đam", kgPerL: 35, dipSec: 60, dryMin: 20, shelfControl: 12, shelfCoated: 25, phiRef: 2 },
+      cachua: { name: "Cà chua / Ớt sạch",      formula: "0,5% Chitosan – 0,5% Gelatin – 20% Nha đam", kgPerL: 25, dipSec: 45, dryMin: 15, shelfControl: 4,  shelfCoated: 8,  phiRef: 1 }
+    };
+
+    const COATING_PRICE_PER_L = 60000;
+    const HISTORY_KEY = 'aloe_shield_ocop_lots_v1';
+
+    let selectedCondition = 'prevent';
+    let currentQRUrl = '';
+    let html5QrScanner = null;
+    let isCameraRunning = false;
+
+    // =========================================================================
+    // 2. HÀM TIỆN ÍCH (NGÀY THÁNG, TIỀN TỆ, BASE64URL UTF-8, TOAST)
+    // =========================================================================
+    function formatVND(num) {
+      return Math.round(num).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysISO(isoStr, days) {
+      const d = isoStr ? new Date(isoStr + 'T00:00:00') : new Date();
+      if (isNaN(d.getTime())) return toISODate(new Date());
+      d.setDate(d.getDate() + days);
+      return toISODate(d);
+    }
+
+    function formatVNDate(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return '--/--/----';
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function diffDaysISO(startIso, endIso) {
+      if (!startIso || !endIso) return 0;
+      const s = new Date(startIso + 'T00:00:00');
+      const e = new Date(endIso + 'T00:00:00');
+      return Math.round((e - s) / (1000 * 60 * 60 * 24));
+    }
+
+    // Mã hóa & giải mã JSON tiếng Việt UTF-8 sang Base64URL an toàn
+    function encodeLotData(obj) {
+      const jsonStr = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      bytes.forEach(b => binary += String.fromCharCode(b));
+      return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeLotData(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warn'
+        ? 'bg-amberwarm-600 text-white'
+        : 'bg-brand-800 text-white';
+      el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-2 pointer-events-auto transition-all duration-300`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ Đã sao chép đường dẫn QR vào bộ nhớ tạm!');
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(text).then(() => showToast('✅ Đã sao chép đường dẫn QR!'));
+        } else {
+          showToast('Không thể tự động sao chép, vui lòng copy thủ công.', 'warn');
+        }
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 3. ĐIỀU HƯỚNG TAB
+    // =========================================================================
+    function switchTab(tabId) {
+      // Dừng camera nếu rời Tab 3
+      if (tabId !== 'tab3' && isCameraRunning) {
+        stopCameraScan();
+      }
+      ['tab1', 'tab2', 'tab3'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== tabId);
+      });
+      // Cập nhật nút Desktop
+      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn-desktop px-3.5 py-2 rounded-lg text-xs font-bold bg-white text-brand-900 shadow-sm transition flex items-center gap-1.5'
+          : 'nav-btn-desktop px-3.5 py-2 rounded-lg text-xs font-semibold text-brand-100 hover:bg-white/10 transition flex items-center gap-1.5';
+      });
+      // Cập nhật nút Mobile
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = active
+          ? 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-brand-700 bg-brand-50/70 border-t-2 border-brand-600 transition'
+          : 'nav-btn-mobile flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-slate-500 transition';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. LOGIC TAB 1: TÍNH TỶ LỆ PHA & LỊCH PHUN (DÒNG 1)
+    // =========================================================================
+    function renderConditions() {
+      const grid = document.getElementById('t1ConditionGrid');
+      grid.innerHTML = Object.entries(CONDITIONS).map(([key, c]) => {
+        const active = key === selectedCondition;
+        return `
+          <button type="button" onclick="selectCondition('${key}')"
+            class="text-left p-3 rounded-xl border-2 transition ${active
+              ? 'border-brand-600 bg-brand-50 shadow-sm'
+              : 'border-slate-200 bg-white hover:border-brand-300'}">
+            <div class="text-xs font-bold ${active ? 'text-brand-900' : 'text-slate-800'}">${c.label}</div>
+            <div class="text-[11px] ${active ? 'text-brand-700' : 'text-slate-500'} mt-0.5">${c.sub}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCondition(key) {
+      selectedCondition = key;
+      renderConditions();
+      calculateLine1();
+    }
+
+    function setTankVol(vol) {
+      document.getElementById('t1VolInput').value = vol;
+      // Tự động chọn quy cách chai phù hợp
+      const pkgSelect = document.getElementById('t1Package');
+      if (vol <= 2) pkgSelect.value = '130';
+      else if (vol >= 16) pkgSelect.value = '110';
+      highlightVolButtons(vol);
+      calculateLine1();
+    }
+
+    function onCustomVolInput() {
+      const vol = parseFloat(document.getElementById('t1VolInput').value) || 0;
+      const pkgSelect = document.getElementById('t1Package');
+      if (vol > 0 && vol <= 2) pkgSelect.value = '130';
+      else if (vol >= 16) pkgSelect.value = '110';
+      highlightVolButtons(vol);
+      calculateLine1();
+    }
+
+    function highlightVolButtons(vol) {
+      document.querySelectorAll('.vol-btn').forEach(btn => {
+        const isMatch = parseFloat(btn.dataset.vol) === vol;
+        btn.className = isMatch
+          ? 'vol-btn py-2 rounded-lg text-xs font-bold border border-brand-600 bg-brand-600 text-white shadow-sm transition'
+          : 'vol-btn py-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-brand-50 transition';
+      });
+    }
+
+    function calculateLine1() {
+      const cropKey = document.getElementById('t1Crop').value;
+      const crop = CROPS_LINE1[cropKey];
+      const cond = CONDITIONS[selectedCondition];
+      const vBinh = Math.max(0.1, parseFloat(document.getElementById('t1VolInput').value) || 0.5);
+      const pricePerMl = parseFloat(document.getElementById('t1Package').value) || 110;
+      const sprayDate = document.getElementById('t1SprayDate').value || toISODate(new Date());
+
+      // Tính tỷ lệ pha thực tế có khóa ngưỡng an toàn
+      const rawRate = crop.baseRate * cond.doseMult;
+      const limitRate = Math.min(crop.maxRate, cond.cap);
+      const isCapped = rawRate > limitRate;
+      const rThuc = Math.round(Math.min(rawRate, limitRate) * 10) / 10;
+
+      const vCp = Math.round(rThuc * vBinh * 10) / 10;
+      const vNuocMl = Math.max(0, Math.round((vBinh * 1000) - vCp));
+
+      const cBinh = Math.round(vCp * pricePerMl);
+      const cSao = Math.round(rThuc * 48 * pricePerMl);
+
+      const nextDays = Math.max(3, Math.round(crop.intervalDays * cond.dayMult));
+      const nextDate = addDaysISO(sprayDate, nextDays);
+      const safeHarvestDate = addDaysISO(sprayDate, crop.phiDays);
+
+      // Cập nhật giao diện
+      document.getElementById('t1Pests').innerHTML = `<span class="font-semibold text-brand-700">Sâu hại chính:</span> ${crop.pests}`;
+      document.getElementById('t1CapBadge').classList.toggle('hidden', !isCapped);
+
+      document.getElementById('resVcp').textContent = `${vCp} ml`;
+      document.getElementById('resRate').textContent = `Tỷ lệ: ${rThuc} ml / lít nước`;
+
+      if (vNuocMl >= 1000) {
+        document.getElementById('resVnuoc').textContent = `${(vNuocMl / 1000).toFixed(2).replace(/\.?0+$/, '')} L`;
+      } else {
+        document.getElementById('resVnuoc').textContent = `${vNuocMl} ml`;
+      }
+
+      // Quy đổi muỗng / nắp khi V_cp <= 30 ml
+      const spoonEl = document.getElementById('resSpoon');
+      if (vCp <= 30) {
+        const spoons = (vCp / 5).toFixed(1).replace(/\.0$/, '');
+        const caps = (vCp / 10).toFixed(1).replace(/\.0$/, '');
+        spoonEl.textContent = `≈ ${spoons} muỗng cà phê (hoặc ${caps} nắp chai)`;
+      } else {
+        spoonEl.textContent = `Đong bằng cốc chia vạch ml`;
+      }
+
+      document.getElementById('resCostTank').textContent = formatVND(cBinh);
+      const saoRow = document.getElementById('resCostSaoRow');
+      if (vBinh >= 16) {
+        saoRow.classList.remove('hidden');
+        document.getElementById('resCostSao').textContent = `${formatVND(cSao)}/sào`;
+      } else {
+        saoRow.classList.add('hidden');
+      }
+
+      document.getElementById('resNextDate').textContent = formatVNDate(nextDate);
+      document.getElementById('resNextDays').textContent = `Sau ${nextDays} ngày`;
+      document.getElementById('resSafeHarvest').textContent = formatVNDate(safeHarvestDate);
+      document.getElementById('resPhiText').textContent = crop.phiDays === 0 ? 'Không cần cách ly' : `Cách ly: ${crop.phiDays} ngày`;
+
+      document.getElementById('resCondTip').textContent = `• ${cond.tip}`;
+      document.getElementById('resCropNote').textContent = `• Lưu ý ${crop.name}: ${crop.note}`;
+    }
+
+    function transferToOcop() {
+      const cropKey = document.getElementById('t1Crop').value;
+      const sprayDate = document.getElementById('t1SprayDate').value || toISODate(new Date());
+      // Ánh xạ sang danh sách quả Dòng 2 nếu tương ứng
+      const mapToFruit = {
+        nho: 'nho', tao: 'tao', xoai: 'xoai', buoi_saurieng: 'buoi', rau_an_qua: 'cachua'
+      };
+      if (mapToFruit[cropKey]) {
+        document.getElementById('t2Fruit').value = mapToFruit[cropKey];
+      }
+      document.getElementById('qrSprayDate').value = sprayDate;
+      const fruit = FRUITS_LINE2[document.getElementById('t2Fruit').value];
+      const harvest = addDaysISO(sprayDate, Math.max(fruit.phiRef + 1, 3));
+      document.getElementById('qrHarvestDate').value = harvest;
+      document.getElementById('qrCoatDate').value = harvest;
+      calculateLine2();
+      switchTab('tab2');
+      showToast('✅ Đã chuyển loại cây & ngày phun sang Nhật ký OCOP!');
+    }
+
+    // =========================================================================
+    // 5. LOGIC TAB 2: MÀNG BẢO QUẢN QUẢ & TẠO TEM QR OCOP (DÒNG 2)
+    // =========================================================================
+    function setLotWeight(kg) {
+      document.getElementById('t2Weight').value = kg;
+      calculateLine2();
+    }
+
+    function calculateLine2() {
+      const fruitKey = document.getElementById('t2Fruit').value;
+      const fruit = FRUITS_LINE2[fruitKey];
+      const weight = Math.max(1, parseFloat(document.getElementById('t2Weight').value) || 50);
+
+      // Làm tròn lên mỗi 0.5 lít
+      const vMang = Math.ceil(((weight / fruit.kgPerL) * 1.15) * 2) / 2;
+      const cLo = vMang * COATING_PRICE_PER_L;
+      const cKg = Math.round(cLo / weight);
+
+      document.getElementById('t2Formula').textContent = `Công thức chuẩn: ${fruit.formula}`;
+      document.getElementById('resVmang').textContent = `${vMang} L`;
+      document.getElementById('resClo').textContent = formatVND(cLo);
+      document.getElementById('resCkg').textContent = formatVND(cKg);
+
+      document.getElementById('resDipSec').textContent = `Nhúng ${fruit.dipSec} giây`;
+      document.getElementById('resDryMin').textContent = `${fruit.dryMin} phút`;
+
+      const gain = fruit.shelfCoated - fruit.shelfControl;
+      document.getElementById('resShelfGain').textContent = `+${gain} ngày tươi thêm`;
+      document.getElementById('resShelfControlText').textContent = `${fruit.shelfControl} ngày`;
+      document.getElementById('resShelfCoatedText').textContent = `${fruit.shelfCoated} ngày`;
+      document.getElementById('barControl').style.width = `${Math.round((fruit.shelfControl / fruit.shelfCoated) * 100)}%`;
+      document.getElementById('barCoated').style.width = '100%';
+
+      updateQRPreview();
+    }
+
+    function getFormLotObject() {
+      const fruitKey = document.getElementById('t2Fruit').value;
+      return {
+        id: (document.getElementById('qrLotId').value || 'KH-LOT-01').trim(),
+        fk: fruitKey,
+        w: (document.getElementById('qrWeightLabel').value || 'Thùng 5 kg').trim(),
+        farm: (document.getElementById('qrFarm').value || 'Nhà vườn OCOP Khánh Hòa').trim(),
+        addr: (document.getElementById('qrAddr').value || 'Khánh Hòa').trim(),
+        sp: document.getElementById('qrSprayDate').value || toISODate(new Date()),
+        hv: document.getElementById('qrHarvestDate').value || toISODate(new Date()),
+        ct: document.getElementById('qrCoatDate').value || toISODate(new Date())
+      };
+    }
+
+    function generateRandomLotId() {
+      const fk = document.getElementById('t2Fruit').value.toUpperCase().slice(0, 3);
+      const rand = Math.floor(100 + Math.random() * 900);
+      const today = new Date();
+      const ym = String(today.getFullYear()).slice(-2) + String(today.getMonth() + 1).padStart(2, '0');
+      document.getElementById('qrLotId').value = `KH-${fk}-${ym}${rand}`;
+      updateQRPreview();
+    }
+
+    function updateQRPreview() {
+      const lot = getFormLotObject();
+      const fruit = FRUITS_LINE2[lot.fk] || FRUITS_LINE2.nho;
+      const freshUntil = addDaysISO(lot.ct, fruit.shelfCoated);
+
+      document.getElementById('lblProductName').textContent = fruit.name;
+      document.getElementById('lblFarmName').textContent = lot.farm;
+      document.getElementById('lblLotId').textContent = lot.id;
+      document.getElementById('lblFreshUntil').textContent = formatVNDate(freshUntil);
+
+      const encoded = encodeLotData(lot);
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      currentQRUrl = `${baseUrl}?lot=${encoded}`;
+
+      const qrBox = document.getElementById('qrPreviewBox');
+      qrBox.innerHTML = '';
+      try {
+        new QRCode(qrBox, {
+          text: currentQRUrl,
+          width: 176,
+          height: 176,
+          colorDark: '#064e3b',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      } catch (e) {
+        qrBox.innerHTML = '<p class="text-xs text-rose-600 p-4">Lỗi tạo mã QR (dữ liệu quá dài).</p>';
+      }
+    }
+
+    function previewCertificateFromForm() {
+      openCertificateView(getFormLotObject());
+    }
+
+    function copyCurrentQRLink() {
+      if (!currentQRUrl) updateQRPreview();
+      copyTextToClipboard(currentQRUrl);
+    }
+
+    // Vẽ tem nhãn OCOP độ phân giải cao lên Canvas và tải PNG
+    function downloadQRLabelPNG() {
+      const lot = getFormLotObject();
+      const fruit = FRUITS_LINE2[lot.fk] || FRUITS_LINE2.nho;
+      const freshUntil = formatVNDate(addDaysISO(lot.ct, fruit.shelfCoated));
+
+      const qrCanvas = document.querySelector('#qrPreviewBox canvas');
+      const qrImg = document.querySelector('#qrPreviewBox img');
+      const qrSource = qrCanvas || qrImg;
+
+      if (!qrSource) {
+        showToast('Không tìm thấy ảnh QR để xuất.', 'error');
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      const W = 720, H = 960;
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Nền trắng + viền xanh
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#059669';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+
+      // Header xanh đậm
+      ctx.fillStyle = '#064e3b';
+      ctx.fillRect(27, 27, W - 54, 150);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = 'bold 20px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TEM TRUY XUẤT MINH BẠCH OCOP KHÁNH HÒA', W / 2, 78);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 36px "Be Vietnam Pro", sans-serif';
+      ctx.fillText('ALOE-SHIELD KHÁNH HÒA', W / 2, 134);
+
+      // Tên sản phẩm & nhà vườn
+      ctx.fillStyle = '#064e3b';
+      ctx.font = '800 34px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(fruit.name, W / 2, 238);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 22px "Be Vietnam Pro", sans-serif';
+      const farmText = lot.farm.length > 42 ? lot.farm.slice(0, 42) + '...' : lot.farm;
+      ctx.fillText(farmText, W / 2, 278);
+
+      // Vẽ QR ở giữa
+      const qrSize = 360;
+      const qrX = (W - qrSize) / 2;
+      const qrY = 315;
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(qrX - 16, qrY - 16, qrSize + 32, qrSize + 32);
+      ctx.drawImage(qrSource, qrX, qrY, qrSize, qrSize);
+
+      // Hộp thông tin mã lô & hạn tươi
+      ctx.fillStyle = '#ecfdf5';
+      ctx.fillRect(60, 715, W - 120, 110);
+      ctx.strokeStyle = '#a7f3d0';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(60, 715, W - 120, 110);
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
+      ctx.fillText('MÃ LÔ HÀNG:', 90, 755);
+      ctx.fillStyle = '#064e3b';
+      ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(lot.id, 90, 795);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 20px "Be Vietnam Pro", sans-serif';
+      ctx.fillText('TƯƠI TỐI ƯU ĐẾN:', W - 90, 755);
+      ctx.fillStyle = '#b45309';
+      ctx.font = '800 26px "Be Vietnam Pro", sans-serif';
+      ctx.fillText(freshUntil, W - 90, 795);
+
+      // Footer
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#059669';
+      ctx.font = 'bold 22px "Be Vietnam Pro", sans-serif';
+      ctx.fillText('Quét mã để xem Nhật ký Canh tác & Màng sinh học ăn được', W / 2, 888);
+
+      const link = document.createElement('a');
+      link.download = `Tem-QR-OCOP-${lot.id}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('⬇️ Đã tải ảnh Tem QR OCOP (.PNG) sẵn sàng in ấn!');
+    }
+
+    // =========================================================================
+    // 6. LƯU & HIỂN THỊ LỊCH SỬ LÔ HÀNG (LOCALSTORAGE)
+    // =========================================================================
+    function getSavedLots() {
+      try {
+        return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCurrentLotToHistory() {
+      const lot = getFormLotObject();
+      let list = getSavedLots().filter(item => item.id !== lot.id);
+      list.unshift(lot);
+      if (list.length > 20) list = list.slice(0, 20);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      renderLotHistory();
+      showToast(`💾 Đã lưu lô ${lot.id} vào Nhật ký nhà vườn!`);
+    }
+
+    function deleteSavedLot(lotId) {
+      const list = getSavedLots().filter(item => item.id !== lotId);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+      renderLotHistory();
+      showToast(`Đã xóa lô ${lotId}.`, 'warn');
+    }
+
+    function renderLotHistory() {
+      const list = getSavedLots();
+      document.getElementById('historyCount').textContent = `${list.length} lô`;
+      const container = document.getElementById('lotHistoryList');
+
+      if (!list.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic">Chưa có lô hàng nào được lưu. Nhấn "Lưu lô hàng này" để ghi nhật ký.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(lot => {
+        const fruit = FRUITS_LINE2[lot.fk] || FRUITS_LINE2.nho;
+        const encoded = encodeLotData(lot);
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-brand-800">${lot.id}</span>
+                <span class="text-[11px] bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full font-semibold">${fruit.name}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${lot.farm} • Nhúng màng: ${formatVNDate(lot.ct)}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="openCertificateByEncoded('${encoded}')" class="px-2.5 py-1.5 rounded-lg bg-brand-600 text-white text-[11px] font-bold hover:bg-brand-700">Xem thẻ</button>
+              <button type="button" onclick="deleteSavedLot('${lot.id}')" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-rose-600 text-[11px] font-bold hover:bg-rose-50">Xóa</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. LOGIC TAB 3: QUÉT MÃ QR CAMERA, ẢNH & DEMO 1 CHẠM
+    // =========================================================================
+    function handleScannedString(decodedText) {
+      try {
+        let lotParam = null;
+        if (decodedText.includes('lot=')) {
+          const idx = decodedText.indexOf('lot=');
+          lotParam = decodedText.slice(idx + 4).split('&')[0].split('#')[0];
+        } else {
+          lotParam = decodedText.trim();
+        }
+        const lotObj = decodeLotData(lotParam);
+        if (!lotObj || !lotObj.id) throw new Error('Invalid');
+        if (isCameraRunning) stopCameraScan();
+        openCertificateView(lotObj);
+        showToast('✅ Quét mã QR thành công!');
+      } catch (e) {
+        showToast('Mã QR không thuộc định dạng tem ALOE-SHIELD.', 'error');
+      }
+    }
+
+    async function startCameraScan() {
+      const errBox = document.getElementById('camErrorBox');
+      errBox.classList.add('hidden');
+
+      if (typeof Html5Qrcode === 'undefined') {
+        errBox.textContent = 'Không tải được thư viện camera. Vui lòng kiểm tra kết nối mạng hoặc dùng chức năng tải ảnh QR.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('qrCameraPlaceholder').classList.add('hidden');
+      try {
+        html5QrScanner = new Html5Qrcode('qrReader');
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 220, height: 220 } },
+          (decodedText) => handleScannedString(decodedText),
+          () => {}
+        );
+        isCameraRunning = true;
+        document.getElementById('btnStartCam').classList.add('hidden');
+        document.getElementById('btnStopCam').classList.remove('hidden');
+      } catch (err) {
+        document.getElementById('qrCameraPlaceholder').classList.remove('hidden');
+        errBox.innerHTML = `<strong>Không thể mở Camera:</strong> Trình duyệt cần chạy trên <strong>HTTPS</strong> (như GitHub Pages / Vercel) và được cấp quyền Camera. Bạn vẫn có thể chọn ảnh QR từ máy hoặc bấm 2 nút <strong>Demo 1 chạm</strong> bên cạnh.`;
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function stopCameraScan() {
+      if (html5QrScanner && isCameraRunning) {
+        try {
+          await html5QrScanner.stop();
+          html5QrScanner.clear();
+        } catch {}
+      }
+      isCameraRunning = false;
+      document.getElementById('btnStartCam').classList.remove('hidden');
+      document.getElementById('btnStopCam').classList.add('hidden');
+      document.getElementById('qrCameraPlaceholder').classList.remove('hidden');
+    }
+
+    async function scanQRFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const tempScanner = new Html5Qrcode('qrReader');
+        const result = await tempScanner.scanFile(file, true);
+        handleScannedString(result);
+      } catch (err) {
+        showToast('Không nhận diện được mã QR trong ảnh này. Vui lòng chọn ảnh rõ nét hơn.', 'error');
+      }
+      event.target.value = '';
+    }
+
+    function parseManualQRUrl() {
+      const val = document.getElementById('qrManualUrl').value.trim();
+      if (!val) {
+        showToast('Vui lòng dán đường dẫn QR trước khi tra cứu.', 'warn');
+        return;
+      }
+      handleScannedString(val);
+    }
+
+    function openDemoLot(num) {
+      const today = toISODate(new Date());
+      if (num === 1) {
+        openCertificateView({
+          id: 'KH-NHO-261201',
+          fk: 'nho',
+          w: 'Thùng 5 kg (Nho xanh NH01-48)',
+          farm: 'Vườn Nho Xanh Thái An – Cơ sở OCOP Khánh Hòa',
+          addr: 'Thôn Thái An, Ninh Hải, Khánh Hòa',
+          sp: addDaysISO(today, -6),
+          hv: addDaysISO(today, -1),
+          ct: addDaysISO(today, -1)
+        });
+      } else {
+        openCertificateView({
+          id: 'KH-TAO-261208',
+          fk: 'tao',
+          w: 'Thùng 10 kg (Táo xanh Ninh Chử loại 1)',
+          farm: 'HTX Nông nghiệp Xanh Ninh Chử – Khánh Hòa',
+          addr: 'Khu vực Ninh Chử, Khánh Hòa',
+          sp: addDaysISO(today, -5),
+          hv: today,
+          ct: today
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. MÀN HÌNH THẺ CHỨNG NHẬN MINH BẠCH (HỘ CHIẾU NÔNG SẢN)
+    // =========================================================================
+    function openCertificateByEncoded(encoded) {
+      try {
+        openCertificateView(decodeLotData(encoded));
+      } catch {
+        showToast('Dữ liệu lô hàng không hợp lệ.', 'error');
+      }
+    }
+
+    function openCertificateView(lot) {
+      const fruit = FRUITS_LINE2[lot.fk] || FRUITS_LINE2.nho;
+      const phiDays = fruit.phiRef;
+      const actualGap = diffDaysISO(lot.sp, lot.hv);
+      const isSafe = actualGap >= phiDays;
+      const freshUntil = addDaysISO(lot.ct, fruit.shelfCoated);
+
+      document.getElementById('certProduct').textContent = fruit.name;
+      document.getElementById('certWeight').textContent = lot.w || 'Quy cách tiêu chuẩn OCOP';
+      document.getElementById('certLotId').textContent = lot.id;
+      document.getElementById('certFarm').textContent = lot.farm;
+      document.getElementById('certAddr').textContent = lot.addr;
+
+      document.getElementById('certSprayDate').textContent = `Ngày ${formatVNDate(lot.sp)}`;
+      document.getElementById('certHarvestDate').textContent = `Ngày ${formatVNDate(lot.hv)}`;
+      document.getElementById('certCoatDate').textContent = `Ngày ${formatVNDate(lot.ct)}`;
+      document.getElementById('certFormula').textContent = `Công thức: ${fruit.formula}`;
+      document.getElementById('certFreshUntil').textContent = `✨ Giữ tươi tối ưu đến ${formatVNDate(freshUntil)}`;
+
+      const badge = document.getElementById('certPhiBadge');
+      if (isSafe) {
+        badge.className = 'mt-4 inline-flex flex-col items-center px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md bg-emerald-500 text-white border border-emerald-300';
+        badge.innerHTML = `
+          <span>✅ ĐẠT CHUẨN CÁCH LY AN TOÀN 100%</span>
+          <span class="text-[10px] font-medium text-emerald-50 mt-0.5">Cách ly thực tế ${actualGap} ngày ≥ quy định ${phiDays} ngày</span>
+        `;
+        document.getElementById('certPhiDetail').textContent = `Đã hoàn tất cách ly ${actualGap} ngày (chuẩn tối thiểu ${phiDays} ngày).`;
+      } else {
+        badge.className = 'mt-4 inline-flex flex-col items-center px-4 py-2.5 rounded-2xl text-xs font-extrabold shadow-md bg-amberwarm-500 text-white border border-amberwarm-200';
+        badge.innerHTML = `
+          <span>⚠️ LƯU Ý: CHƯA ĐỦ THỜI GIAN CÁCH LY KHUYẾN NGHỊ</span>
+          <span class="text-[10px] font-medium text-amberwarm-50 mt-0.5">Thực tế ${Math.max(0, actualGap)} ngày &lt; khuyến nghị ${phiDays} ngày</span>
+        `;
+        document.getElementById('certPhiDetail').textContent = `Cảnh báo: Khoảng cách phun – thu hoạch (${Math.max(0, actualGap)} ngày) ngắn hơn mức khuyến nghị.`;
+      }
+
+      document.getElementById('certificateView').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCertificateView() {
+      document.getElementById('certificateView').classList.add('hidden');
+      document.body.style.overflow = '';
+      // Xóa tham số ?lot= trên URL để không tự mở lại khi reload
+      if (window.location.search.includes('lot=') || window.location.hash.includes('lot=')) {
+        const cleanUrl = window.location.href.split('?')[0].split('#')[0];
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+    }
+
+    // =========================================================================
+    // 9. KHỞI TẠO ỨNG DỤNG KHI TẢI TRANG
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = toISODate(new Date());
+      document.getElementById('t1SprayDate').value = today;
+      document.getElementById('qrSprayDate').value = addDaysISO(today, -5);
+      document.getElementById('qrHarvestDate').value = today;
+      document.getElementById('qrCoatDate').value = today;
+
+      renderConditions();
+      highlightVolButtons(16);
+      calculateLine1();
+      calculateLine2();
+      renderLotHistory();
+      switchTab('tab1');
+
+      // Tự động mở Thẻ Chứng nhận nếu URL có ?lot=... hoặc #lot=...
+      const params = new URLSearchParams(window.location.search);
+      let lotParam = params.get('lot');
+      if (!lotParam && window.location.hash.includes('lot=')) {
+        lotParam = window.location.hash.split('lot=')[1].split('&')[0];
+      }
+      if (lotParam) {
+        try {
+          const lotObj = decodeLotData(lotParam);
+          if (lotObj && lotObj.id) openCertificateView(lotObj);
+        } catch {
+          showToast('Liên kết mã QR không hợp lệ hoặc đã bị cắt ngắn.', 'error');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
